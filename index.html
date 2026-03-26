@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <title>Toast Notification</title>
+    <link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@500&display=swap" rel="stylesheet">
+    <style>
+        *{
+            margin:0;
+            padding:0;
+            box-sizing:border-box;
+            font-family:"Segoe UI", sans-serif;
+        }
+        body{
+            height:100vh;
+            background:radial-gradient(circle at center,#0f172a,#020617);
+            display:flex;
+            justify-content:center;
+            align-items:center;
+            color:white;
+        }
+        body::before{
+            content:"";
+            position:absolute;
+            width:100%;
+            height:100%;
+            background-image:linear-gradient(rgba(255,255,255,0.03) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,0.03) 1px,transparent 1px);
+            background-size:40px 40px;
+            z-index:0;
+        }
+        .app{
+            text-align:center;
+            position:relative;
+            z-index:1;
+        }
+        h1{
+            font-size:36px;
+            margin-bottom:10px;
+            letter-spacing:4px;
+            -webkit-mask-image:linear-gradient(to left,transparent,black 60%);
+            mask-image:linear-gradient(to left,transparent,black 60%);
+        }
+        .subtitle{
+            color: #aaa;
+            margin-bottom: 30px;
+        }
+        .card{
+            background:rgba(255, 255, 255, 0.05);
+            backdrop-filter:blur(15px);
+            padding:30px;
+            border-radius:15px;
+            box-shadow:0 0 30px rgba(0,0,0,0.5);
+            width:400px;
+        }
+        .demo-text{
+            display:flex;
+            align-items:center;
+            justify-content:flex-start;
+            font-family:'Rajdhani',sans-serif;
+            letter-spacing:2px;
+            font-size:12px;
+            color:#606471;
+            margin-bottom:20px;
+        }
+        .dot{
+            display:flex;
+            justify-content:center;
+            width:5px;
+            height:5px;
+            background:#22c55e;
+            border-radius:50%;
+            margin-right:8px;
+            animation:blink 1.5s infinite;
+        }
+        @keyframes blink{
+            0%{
+                opacity:1;
+                transform:scale(1);
+            }
+            50%{
+                opacity:0.3;
+                transform:scale(1.5);
+            }
+            100%{
+                opacity:1;
+                transform:scale(1);
+            }
+        }
+        .buttons{
+            display:grid;
+            grid-template-columns:1fr 1fr;
+            gap:15px;
+        }
+        .btn{
+            padding:12px;
+            border:none;
+            border-radius:10px;
+            font-weight:500;
+            cursor:pointer;
+            color:white;
+            transition:0.3s;
+        }
+        .success{
+            background:#14532d;
+        }
+        .success:hover{
+            background:#16a34a;
+        }
+        .error{
+            background:#7f1d1d;
+        }
+        .error:hover{
+            background:#dc2626;
+        }
+        .info{
+            background:#1e3a8a;
+        }
+        .info:hover{
+            background:#2563eb;
+        }
+        .warning{
+            background:#78350f;
+        }
+        .warning:hover{
+            background:#f59e0b;
+        }
+        #toast-container{
+            position:fixed;
+            top:20px;
+            right:20px;
+            z-index:999;
+            display:flex;
+            flex-direction:column;
+            gap:10px;
+        }
+        .toast{
+            min-width:280px;
+            padding:15px 20px;
+            border-radius:10px;
+            color:white;
+            font-size:14px;
+            animation:slideIn 0.4s ease,fadeOut 0.5s ease 3s forwards;
+            display:flex;
+            flex-direction:column;
+            gap:10px;
+            overflow:hidden;
+            position:relative;
+        }
+        .close{
+            cursor: pointer;
+            padding: 2px 6px;
+            border-radius: 4px;
+            transition: 0.2s;
+        }
+        .close:hover{
+            background: rgba(255,255,255,0.1);
+        }
+        .toast span{
+            color:#9ca3af;
+            margin-left:15px;
+        }
+        .toast.success{
+            background:#052e1b;
+            border-left:4px solid #22c55e;
+        }
+        .toast.error{
+            background:#3b0a0a;
+            border-left:4px solid #ef4444;
+        }
+        .toast.info{
+            background:#0c1e4a;
+            border-left:4px solid #3b82f6;
+        }
+        .toast.warning{
+            background:#3b1f05;
+            border-left:4px solid #f59e0b;
+        }
+        .toast::after{
+            content:"";
+            position:absolute;
+            bottom:0;
+            left:0;
+            height:1px;
+            width:100%;
+            animation:progress 3s linear forwards;
+        }
+        .toast.success::after{
+            background:#22c55e;
+        }
+        .toast.error::after{
+            background:#ef4444;
+        }
+        .toast.info::after{
+            background:#3b82f6;
+        }
+        .toast.warning::after{
+            background:#f59e0b;
+        }
+        @keyframes progress{
+            from{
+                width:100%;
+            }
+            to{
+                width:0%;
+            }
+        }
+        @keyframes slideIn{
+            from{
+                opacity:0;
+                transform:translateX(100%);
+            }
+            to{
+                opacity:1;
+                transform:translateX(0);
+            }
+        }
+        @keyframes fadeOut{
+            to{
+                opacity:0;
+                transform:translateX(100%);
+            }
+        }
+    </style>
+</head>
+    <body>
+    <div class="app">
+        <h1>K25_CNTT_HN</h1>
+        <p class="subtitle">Toast Notification System</p>
+        <div class="card">
+        <p class="demo-text"><span class="dot"></span>LIVE DEMO - TRIGGER TOASTS</p>
+        <div class="buttons">
+            <button class="btn success">✔ Success</button>
+            <button class="btn error">✖ Error</button>
+            <button class="btn info">ⓘ Info</button>
+            <button class="btn warning">⚠ Warning</button>
+        </div>
+        </div>
+    </div>
+    <div id="toast-container"></div>
+    </body>
+    <script>
+        const MAX_TOAST=4;
+        function showToast(type,message){
+            const container=document.getElementById("toast-container");
+            if(container.children.length>=MAX_TOAST){
+                container.removeChild(container.firstChild);
+            }
+            const toast=document.createElement("div");
+            toast.classList.add("toast",type);
+            let icon="";
+            let title="";
+            if(type==="success"){
+                icon="✔";
+                title="Thành công!";
+            }
+            if(type==="error"){
+                icon="✖";
+                title="Có lỗi xảy ra";
+            }
+            if(type==="warning"){
+                icon="⚠";
+                title="Cảnh báo";
+            }
+            if(type==="info"){
+                icon="ⓘ";
+                title="Thông tin";
+            }
+            toast.innerHTML=`
+                <div style="display:flex; justify-content:space-between; align-items:center;">
+                    <strong>${icon} ${title}</strong>
+                    <span class="close">&times;</span>
+                </div>
+                <span>${message}</span>
+            `;
+            container.appendChild(toast);
+            toast.querySelector(".close").onclick=()=>{
+                toast.remove();
+            };  
+            setTimeout(()=>{toast.remove();},3500);
+        }
+        document.querySelector(".success").onclick=()=>{
+            showToast("success","Bài viết đã được lưu thành công.");
+        };
+        document.querySelector(".error").onclick=()=>{
+            showToast("error","Không thể kết nối máy chủ. Vui lòng thử lại");
+        };
+        document.querySelector(".warning").onclick=()=>{
+            showToast("warning","Phiên đăng nhập sắp hết hạn sau 5 phút.");
+        };
+        document.querySelector(".info").onclick=()=>{
+            showToast("info","Hệ thống sẽ bảo trì lúc 23:00 tối nay.");
+        };
+    </script>
+</html>
